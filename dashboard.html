@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Dashboard — iishevent's</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Tenor+Sans&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--gold:#c9a84c;--gold-dim:rgba(201,168,76,0.12);--black:#060606;--dark:#101010;--dark2:#181818;--dark3:#1e1e1e;--text:#f0ece4;--text-dim:rgba(240,236,228,0.52);--red:#e05555;--r:12px}
+    body{font-family:'Tenor Sans',sans-serif;background:var(--black);color:var(--text);min-height:100vh}
+    .topbar{position:sticky;top:0;z-index:50;background:rgba(6,6,6,0.95);backdrop-filter:blur(14px);border-bottom:1px solid rgba(201,168,76,0.1);padding:14px clamp(14px,4vw,32px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .topbar-logo{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,4vw,22px);font-weight:300;color:var(--gold);text-decoration:none;white-space:nowrap}
+    .topbar-right{display:flex;align-items:center;gap:10px}
+    .trial-badge{background:var(--gold-dim);border:1px solid rgba(201,168,76,0.22);color:var(--gold);font-size:clamp(9px,2vw,11px);padding:5px 12px;border-radius:20px;letter-spacing:.08em;white-space:nowrap}
+    .logout-btn{background:none;border:1px solid rgba(240,236,228,0.15);color:var(--text-dim);padding:6px 14px;border-radius:20px;font-size:clamp(10px,2.5vw,12px);cursor:pointer;font-family:inherit;white-space:nowrap;transition:border-color .2s,color .2s}
+    .logout-btn:hover{border-color:var(--red);color:var(--red)}
+    .page-wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) clamp(14px,4vw,32px)}
+    .welcome-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+    .welcome-text h1{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,6vw,38px);font-weight:300;margin-bottom:6px}
+    .welcome-text h1 span{color:var(--gold);font-style:italic}
+    .welcome-sub{color:var(--text-dim);font-size:clamp(11px,3vw,13px)}
+    .btn-create{background:linear-gradient(135deg,var(--gold),#9a6e28);color:var(--black);border:none;border-radius:50px;padding:12px 24px;font-size:clamp(11px,2.5vw,13px);font-family:inherit;font-weight:700;cursor:pointer;white-space:nowrap;letter-spacing:.08em;transition:transform .2s,box-shadow .2s;flex-shrink:0}
+    .btn-create:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(201,168,76,.28)}
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin-bottom:32px}
+    .stat-box{background:var(--dark);border:1px solid rgba(201,168,76,0.08);border-radius:var(--r);padding:18px 16px;text-align:center}
+    .stat-box-num{font-family:'Cormorant Garamond',serif;font-size:clamp(24px,6vw,36px);color:var(--gold);font-weight:300}
+    .stat-box-lbl{font-size:clamp(9px,2vw,11px);color:var(--text-dim);letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+    .section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px}
+    .section-hdr h2{font-family:'Cormorant Garamond',serif;font-size:clamp(18px,5vw,26px);font-weight:300}
+    .events-count{font-size:12px;color:var(--text-dim)}
+    .events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+    .event-card{background:var(--dark2);border:1px solid rgba(201,168,76,0.09);border-radius:var(--r);overflow:hidden;transition:border-color .3s,transform .3s}
+    .event-card:hover{border-color:rgba(201,168,76,.32);transform:translateY(-3px)}
+    .event-card-top{background:linear-gradient(135deg,var(--dark3),#151515);padding:20px 18px 14px;border-bottom:1px solid rgba(201,168,76,0.07)}
+    .event-name{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,4vw,20px);font-weight:400;margin-bottom:6px;word-break:break-word}
+    .event-date{font-size:11px;color:var(--gold);letter-spacing:.1em}
+    .event-desc{font-size:12px;color:var(--text-dim);margin-top:8px;line-height:1.5}
+    .event-card-bottom{padding:14px 18px}
+    .event-meta{display:flex;gap:14px;margin-bottom:14px}
+    .event-meta-item{font-size:11px;color:var(--text-dim)}
+    .event-meta-item strong{color:var(--text)}
+    .event-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .event-btn{border:1px solid rgba(201,168,76,.22);background:none;color:var(--gold);padding:9px 8px;border-radius:8px;font-size:clamp(10px,2.5vw,12px);font-family:inherit;cursor:pointer;letter-spacing:.04em;transition:background .2s;white-space:nowrap}
+    .event-btn:hover{background:var(--gold-dim)}
+    .event-btn.danger{border-color:rgba(224,85,85,.22);color:var(--red)}
+    .event-btn.danger:hover{background:rgba(224,85,85,.1)}
+    .empty-state{text-align:center;padding:clamp(40px,8vw,80px) 20px;border:1px dashed rgba(201,168,76,.14);border-radius:16px}
+    .empty-icon{font-size:48px;margin-bottom:14px;opacity:.45}
+    .empty-title{font-family:'Cormorant Garamond',serif;font-size:clamp(18px,5vw,26px);font-weight:300;color:var(--text-dim);margin-bottom:10px}
+    .empty-sub{font-size:13px;color:var(--text-dim);margin-bottom:24px}
+    /* MODALS */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);backdrop-filter:blur(6px);z-index:200;align-items:center;justify-content:center;padding:16px}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--dark2);border:1px solid rgba(201,168,76,0.18);border-radius:16px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:clamp(20px,5vw,36px);position:relative}
+    .modal-title{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,5vw,28px);font-weight:300;color:var(--gold);margin-bottom:22px}
+    .modal-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--text-dim);font-size:22px;cursor:pointer;line-height:1;transition:color .2s}
+    .modal-close:hover{color:var(--text)}
+    .form-group{margin-bottom:16px}
+    .form-label{display:block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+    .form-input,.form-textarea{width:100%;background:var(--dark3);border:1px solid rgba(201,168,76,0.18);border-radius:8px;color:var(--text);font-family:inherit;font-size:14px;padding:12px 14px;outline:none;transition:border-color .2s}
+    .form-input:focus,.form-textarea:focus{border-color:var(--gold)}
+    .form-textarea{resize:vertical;min-height:80px}
+    .form-hint{font-size:11px;color:var(--text-dim);margin-top:5px}
+    .form-submit{width:100%;background:linear-gradient(135deg,var(--gold),#9a6e28);color:var(--black);border:none;border-radius:50px;padding:14px;font-size:13px;font-family:inherit;font-weight:700;cursor:pointer;letter-spacing:.1em;margin-top:8px;transition:opacity .2s}
+    .form-submit:hover{opacity:.88}
+    .form-submit:disabled{opacity:.5;cursor:not-allowed}
+    /* UPLOAD */
+    .upload-zone{border:2px dashed rgba(201,168,76,0.22);border-radius:12px;padding:32px 20px;text-align:center;cursor:pointer;transition:border-color .3s,background .3s}
+    .upload-zone:hover,.upload-zone.dragover{border-color:var(--gold);background:var(--gold-dim)}
+    .upload-icon{font-size:36px;margin-bottom:10px}
+    .upload-text{font-size:13px;color:var(--text-dim)}
+    .upload-text strong{color:var(--gold)}
+    #fileInput{display:none}
+    .preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:14px}
+    .preview-thumb{aspect-ratio:1;border-radius:6px;object-fit:cover;width:100%;border:1px solid rgba(201,168,76,0.18)}
+    /* PHOTOS */
+    .photos-grid-modal{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:12px}
+    .photo-thumb-wrap{position:relative;aspect-ratio:1}
+    .photo-thumb-wrap img{width:100%;height:100%;object-fit:cover;border-radius:8px;border:1px solid rgba(201,168,76,0.14)}
+    .photo-del-btn{position:absolute;top:4px;right:4px;background:rgba(224,85,85,0.85);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    /* QR */
+    .qr-wrap{text-align:center;padding:16px 0}
+    .qr-wrap img{width:100%;max-width:200px;border:2px solid var(--gold);border-radius:12px;padding:10px;background:#fff}
+    .qr-link{margin-top:14px;font-size:12px;color:var(--text-dim);word-break:break-all}
+    .qr-link a{color:var(--gold);text-decoration:none}
+    .copy-btn{margin-top:12px;background:none;border:1px solid rgba(201,168,76,0.28);color:var(--gold);padding:8px 20px;border-radius:20px;font-size:12px;font-family:inherit;cursor:pointer}
+    .copy-btn:hover{background:var(--gold-dim)}
+    /* TOAST */
+    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark2);border:1px solid rgba(201,168,76,0.28);color:var(--text);padding:12px 22px;border-radius:50px;font-size:13px;z-index:999;transition:transform .35s ease;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+    .toast.success{border-color:rgba(80,200,120,0.4);color:#7ddc9a}
+    .toast.error{border-color:rgba(224,85,85,0.4);color:var(--red)}
+    .loading-text{text-align:center;color:var(--text-dim);padding:32px;font-size:13px}
+    @media(max-width:480px){.welcome-row{flex-direction:column}.btn-create{width:100%;text-align:center}.topbar-right .trial-badge{display:none}}
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <a href="/" class="topbar-logo">iishevent's</a>
+    <div class="topbar-right">
+      <div class="trial-badge" id="trialBadge">✦ Trial</div>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </nav>
+  <div class="page-wrap">
+    <div class="welcome-row">
+      <div class="welcome-text">
+        <h1>Welcome, <span id="userName">—</span></h1>
+        <p class="welcome-sub" id="trialSub">Loading...</p>
+      </div>
+      <button class="btn-create" id="openCreateModal">+ Create Event</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-box-num" id="statEvents">0</div><div class="stat-box-lbl">Events</div></div>
+      <div class="stat-box"><div class="stat-box-num" id="statPhotos">0</div><div class="stat-box-lbl">Photos</div></div>
+      <div class="stat-box"><div class="stat-box-num" id="statDays">—</div><div class="stat-box-lbl">Days Left</div></div>
+    </div>
+    <div class="section-hdr">
+      <h2>Your Events</h2>
+      <span class="events-count" id="eventsCount"></span>
+    </div>
+    <div id="eventsContainer"><div class="loading-text">Loading events...</div></div>
+  </div>
+
+  <!-- CREATE MODAL -->
+  <div class="modal-overlay" id="createModal">
+    <div class="modal">
+      <button class="modal-close" id="closeCreate">✕</button>
+      <div class="modal-title">Create New Event</div>
+      <div class="form-group"><label class="form-label">Event Title *</label><input class="form-input" id="newTitle" type="text" placeholder="e.g. Priya & Arjun Wedding"/></div>
+      <div class="form-group"><label class="form-label">Event Date *</label><input class="form-input" id="newDate" type="date"/></div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="newDesc" placeholder="A short description..."></textarea></div>
+      <div class="form-group"><label class="form-label">Access PIN (optional)</label><input class="form-input" id="newPin" type="text" placeholder="Leave blank for public" maxlength="10"/><div class="form-hint">Guests need this PIN to view photos</div></div>
+      <button class="form-submit" id="submitCreate">✦ Create Event</button>
+    </div>
+  </div>
+
+  <!-- UPLOAD MODAL -->
+  <div class="modal-overlay" id="uploadModal">
+    <div class="modal">
+      <button class="modal-close" id="closeUpload">✕</button>
+      <div class="modal-title">Upload Photos</div>
+      <div class="upload-zone" id="uploadZone"><div class="upload-icon">📸</div><div class="upload-text"><strong>Tap to select</strong> or drag & drop</div></div>
+      <input type="file" id="fileInput" multiple accept="*/*"/>
+      <div class="preview-grid" id="previewGrid"></div>
+      <button class="form-submit" id="submitUpload" style="margin-top:16px" disabled>Upload Photos</button>
+    </div>
+  </div>
+
+  <!-- PHOTOS MODAL -->
+  <div class="modal-overlay" id="photosModal">
+    <div class="modal" style="max-width:560px">
+      <button class="modal-close" id="closePhotos">✕</button>
+      <div class="modal-title" id="photosModalTitle">Event Photos</div>
+      <div class="photos-grid-modal" id="photosGridModal"><div class="loading-text">Loading...</div></div>
+    </div>
+  </div>
+
+  <!-- QR MODAL -->
+  <div class="modal-overlay" id="qrModal">
+    <div class="modal" style="max-width:360px">
+      <button class="modal-close" id="closeQr">✕</button>
+      <div class="modal-title">QR Code & Link</div>
+      <div class="qr-wrap">
+        <img id="qrImg" src="" alt="QR"/>
+        <div class="qr-link">Link: <a id="qrLink" href="#" target="_blank">—</a></div>
+        <button class="copy-btn" id="copyLinkBtn">📋 Copy Link</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function showToast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+type;setTimeout(()=>t.className='toast',3200)}
+    function openModal(id){document.getElementById(id).classList.add('open')}
+    function closeModal(id){document.getElementById(id).classList.remove('open')}
+    function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+    document.getElementById('logoutBtn').addEventListener('click',()=>{
+      fetch('/logout',{method:'POST'}).finally(()=>window.location.href='/')
+    });
+    ['closeCreate','closeUpload','closePhotos','closeQr'].forEach((id,i)=>{
+      document.getElementById(id).addEventListener('click',()=>closeModal(['createModal','uploadModal','photosModal','qrModal'][i]))
+    });
+    ['createModal','uploadModal','photosModal','qrModal'].forEach(id=>{
+      document.getElementById(id).addEventListener('click',function(e){if(e.target===this)closeModal(id)})
+    });
+
+    let currentEvents=[], activeToken=null;
+
+    async function loadDashboard(){
+      try{
+        const res=await fetch('/api/dashboard');
+        if(res.status===401){window.location.href='/login';return}
+        const d=await res.json();
+        document.getElementById('userName').textContent=d.user?.username||'User';
+        const days=d.user?.trial_days_left??0;
+        document.getElementById('statDays').textContent=days;
+        document.getElementById('trialSub').textContent=days>0?`${days} day${days!==1?'s':''} left in free trial`:'Trial ended — upgrade to continue';
+        document.getElementById('trialBadge').textContent=days>0?`✦ ${days}d Left`:'✦ Upgrade';
+        currentEvents=d.events||[];
+        document.getElementById('statEvents').textContent=currentEvents.length;
+        document.getElementById('statPhotos').textContent=currentEvents.reduce((s,e)=>s+(e.photo_count||0),0);
+        document.getElementById('eventsCount').textContent=`${currentEvents.length} event${currentEvents.length!==1?'s':''}`;
+        renderEvents(currentEvents);
+      }catch(err){showToast('Failed to load','error')}
+    }
+
+    function renderEvents(events){
+      const c=document.getElementById('eventsContainer');
+      if(!events.length){
+        c.innerHTML=`<div class="empty-state"><div class="empty-icon">💍</div><div class="empty-title">No events yet</div><p class="empty-sub">Create your first event to start</p><button class="btn-create" onclick="document.getElementById('openCreateModal').click()">+ Create Event</button></div>`;return;
+      }
+      c.innerHTML=`<div class="events-grid">${events.map(ev=>`
+        <div class="event-card">
+          <div class="event-card-top">
+            <div class="event-name">${esc(ev.title)}</div>
+            <div class="event-date">📅 ${ev.date||'—'}</div>
+            ${ev.description?`<div class="event-desc">${esc(ev.description)}</div>`:''}
+          </div>
+          <div class="event-card-bottom">
+            <div class="event-meta">
+              <div class="event-meta-item">📸 <strong>${ev.photo_count||0}</strong> photos</div>
+              <div class="event-meta-item">${ev.pin?'🔐 PIN set':'🌐 Public'}</div>
+            </div>
+            <div class="event-actions">
+              <button class="event-btn" onclick="openUpload('${ev.token}')">📤 Upload</button>
+              <button class="event-btn" onclick="openPhotos('${ev.token}','${esc(ev.title)}')">🖼️ Photos</button>
+              <button class="event-btn" onclick="openQr('${ev.token}','${esc(ev.qr_url||'')}')">📱 QR Code</button>
+              <button class="event-btn danger" onclick="doDeleteEvent('${ev.token}')">🗑️ Delete</button>
+            </div>
+          </div>
+        </div>`).join('')}</div>`;
+    }
+
+    // CREATE
+    document.getElementById('openCreateModal').addEventListener('click',()=>{
+      document.getElementById('newDate').value=new Date().toISOString().split('T')[0];
+      openModal('createModal');
+    });
+    document.getElementById('submitCreate').addEventListener('click',async()=>{
+      const title=document.getElementById('newTitle').value.trim();
+      const date=document.getElementById('newDate').value;
+      const desc=document.getElementById('newDesc').value.trim();
+      const pin=document.getElementById('newPin').value.trim();
+      if(!title){showToast('Title required','error');return}
+      if(!date){showToast('Date required','error');return}
+      const btn=document.getElementById('submitCreate');
+      btn.disabled=true;btn.textContent='Creating...';
+      try{
+        const res=await fetch('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,date,description:desc,pin})});
+        const d=await res.json();
+        if(res.ok){showToast('Event created! 🎉','success');closeModal('createModal');document.getElementById('newTitle').value='';document.getElementById('newDesc').value='';document.getElementById('newPin').value='';loadDashboard();}
+        else{showToast(d.error||'Failed','error')}
+      }catch{showToast('Network error','error')}
+      finally{btn.disabled=false;btn.textContent='✦ Create Event'}
+    });
+
+    // UPLOAD
+    function openUpload(token){activeToken=token;document.getElementById('previewGrid').innerHTML='';document.getElementById('fileInput').value='';document.getElementById('submitUpload').disabled=true;openModal('uploadModal')}
+    const uploadZone=document.getElementById('uploadZone');
+    const fileInput=document.getElementById('fileInput');
+    uploadZone.addEventListener('click',()=>fileInput.click());
+    uploadZone.addEventListener('dragover',e=>{e.preventDefault();uploadZone.classList.add('dragover')});
+    uploadZone.addEventListener('dragleave',()=>uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop',e=>{e.preventDefault();uploadZone.classList.remove('dragover');handleFiles(e.dataTransfer.files)});
+    fileInput.addEventListener('change',()=>handleFiles(fileInput.files));
+    function handleFiles(files){
+      const g=document.getElementById('previewGrid');g.innerHTML='';
+      Array.from(files).forEach(f=>{const img=document.createElement('img');img.className='preview-thumb';img.src=URL.createObjectURL(f);g.appendChild(img)});
+      document.getElementById('submitUpload').disabled=files.length===0;
+    }
+    document.getElementById('submitUpload').addEventListener('click',async()=>{
+      const files=fileInput.files;if(!files.length||!activeToken)return;
+      const btn=document.getElementById('submitUpload');btn.disabled=true;btn.textContent='Uploading...';
+      const fd=new FormData();Array.from(files).forEach(f=>fd.append('photos',f));
+      try{
+        const res=await fetch(`/api/events/${activeToken}/upload`,{method:'POST',body:fd});
+        const d=await res.json();
+        if(res.ok){showToast(`${d.uploaded} photo(s) uploaded! 📸`,'success');closeModal('uploadModal');loadDashboard();}
+        else{showToast(d.error||'Upload failed','error')}
+      }catch{showToast('Network error','error')}
+      finally{btn.disabled=false;btn.textContent='Upload Photos'}
+    });
+
+    // PHOTOS
+    async function openPhotos(token,title){
+      document.getElementById('photosModalTitle').textContent=title+' — Photos';
+      document.getElementById('photosGridModal').innerHTML='<div class="loading-text">Loading...</div>';
+      openModal('photosModal');
+      try{
+        const res=await fetch(`/api/events/${token}/photos`);
+        const d=await res.json();
+        const photos=d.photos||[];
+        const g=document.getElementById('photosGridModal');
+        if(!photos.length){g.innerHTML='<div class="loading-text">No photos yet — upload some!</div>';return}
+        g.innerHTML=photos.map(p=>`<div class="photo-thumb-wrap"><img src="/uploads/${p.filename}" loading="lazy"/><button class="photo-del-btn" onclick="doDeletePhoto(${p.id},'${token}','${esc(title)}')">✕</button></div>`).join('');
+      }catch{document.getElementById('photosGridModal').innerHTML='<div class="loading-text">Failed to load</div>'}
+    }
+    async function doDeletePhoto(id,token,title){
+      if(!confirm('Delete this photo?'))return;
+      try{const res=await fetch(`/api/photos/${id}`,{method:'DELETE'});if(res.ok){showToast('Deleted','success');openPhotos(token,title);loadDashboard();}else showToast('Failed','error')}catch{showToast('Network error','error')}
+    }
+
+    // QR
+    function openQr(token,qrUrl){
+      const link=`${location.origin}/event/${token}`;
+      document.getElementById('qrImg').src=qrUrl||'';
+      document.getElementById('qrLink').href=link;document.getElementById('qrLink').textContent=link;
+      openModal('qrModal');
+    }
+    document.getElementById('copyLinkBtn').addEventListener('click',()=>{
+      navigator.clipboard.writeText(document.getElementById('qrLink').href).then(()=>showToast('Copied! 📋','success')).catch(()=>showToast('Copy failed','error'))
+    });
+
+    // DELETE EVENT
+    async function doDeleteEvent(token){
+      if(!confirm('Delete this event and ALL its photos?'))return;
+      try{const res=await fetch(`/api/events/${token}`,{method:'DELETE'});if(res.ok){showToast('Event deleted','success');loadDashboard();}else showToast('Failed','error')}catch{showToast('Network error','error')}
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

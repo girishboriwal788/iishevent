@@ -1,0 +1,6 @@
+flask==3.0.3
+werkzeug==3.0.3
+qrcode[pil]==7.4.2
+pillow==10.4.0
+twilio==9.3.4
+gunicorn==22.0.0

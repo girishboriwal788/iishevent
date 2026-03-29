@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register — iishevent's</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Tenor+Sans&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--gold:#c9a84c;--black:#060606;--dark3:#1e1e1e;--text:#f0ece4;--text-dim:rgba(240,236,228,0.52)}
+    body{font-family:'Tenor Sans',sans-serif;background:var(--black);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .bg{position:fixed;inset:0;background:url('/static/hero-bg.jpg') center/cover no-repeat;filter:blur(8px) brightness(0.1);z-index:0}
+    .card{position:relative;z-index:1;background:rgba(16,16,16,0.92);border:1px solid rgba(201,168,76,0.18);border-radius:18px;padding:clamp(28px,6vw,52px);width:100%;max-width:440px;backdrop-filter:blur(20px)}
+    .logo{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,5vw,26px);font-weight:300;color:var(--gold);text-align:center;margin-bottom:8px;display:block;text-decoration:none}
+    .card-title{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,5vw,30px);font-weight:300;text-align:center;margin-bottom:6px}
+    .card-sub{font-size:12px;color:var(--text-dim);text-align:center;margin-bottom:20px}
+    .trial-badge{display:inline-block;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.25);color:var(--gold);font-size:11px;letter-spacing:.15em;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:20px;width:100%;text-align:center}
+    .form-group{margin-bottom:14px}
+    .form-label{display:block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+    .form-input{width:100%;background:var(--dark3);border:1px solid rgba(201,168,76,0.18);border-radius:9px;color:var(--text);font-family:inherit;font-size:14px;padding:13px 14px;outline:none;transition:border-color .2s}
+    .form-input:focus{border-color:var(--gold)}
+    .otp-row{display:flex;gap:8px}
+    .otp-row .form-input{flex:1}
+    .btn-otp{background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.35);color:var(--gold);border-radius:9px;padding:0 16px;font-size:11px;font-family:inherit;cursor:pointer;white-space:nowrap;letter-spacing:.05em;transition:background .2s;min-width:90px}
+    .btn-otp:hover{background:rgba(201,168,76,0.28)}
+    .btn-otp:disabled{opacity:.4;cursor:not-allowed}
+    .otp-ok{display:none;font-size:11px;color:#4caf7d;margin-top:5px}
+    .btn-submit{width:100%;background:linear-gradient(135deg,var(--gold),#9a6e28);color:var(--black);border:none;border-radius:50px;padding:14px;font-size:13px;font-family:inherit;font-weight:700;cursor:pointer;letter-spacing:.1em;margin-top:10px;transition:opacity .2s}
+    .btn-submit:hover{opacity:.88}
+    .btn-submit:disabled{opacity:.5;cursor:not-allowed}
+    .card-footer{text-align:center;margin-top:20px;font-size:12px;color:var(--text-dim)}
+    .card-footer a{color:var(--gold);text-decoration:none}
+    .err{color:#e05555;font-size:12px;text-align:center;margin-top:10px;display:none}
+    .ok{color:#4caf7d;font-size:12px;text-align:center;margin-top:10px;display:none}
+    .back-home{display:block;text-align:center;margin-top:14px;font-size:11px;color:var(--text-dim);text-decoration:none;letter-spacing:.1em}
+    .back-home:hover{color:var(--gold)}
+    /* Step dots */
+    .steps{display:flex;justify-content:center;gap:8px;margin-bottom:20px}
+    .step{width:26px;height:26px;border-radius:50%;border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-dim);transition:all .3s}
+    .step.active{background:var(--gold);border-color:var(--gold);color:#000;font-weight:700}
+    .step.done{background:rgba(76,175,125,0.2);border-color:#4caf7d;color:#4caf7d}
+    /* Success screen */
+    .success-screen{display:none;text-align:center;padding:20px 0}
+    .success-ico{font-size:56px;margin-bottom:16px}
+    .success-ttl{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--gold);margin-bottom:10px}
+    .success-sub{font-size:13px;color:var(--text-dim);line-height:1.7;margin-bottom:8px}
+    .success-email-note{font-size:12px;color:rgba(76,175,125,0.9);margin-top:6px}
+  </style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="card">
+  <a href="/" class="logo">iishevent's</a>
+  <h1 class="card-title">Create Account</h1>
+  <p class="card-sub">Start your 7-day free trial — no card needed</p>
+
+  <div class="steps">
+    <div class="step active" id="s1">1</div>
+    <div class="step"        id="s2">2</div>
+    <div class="step"        id="s3">✓</div>
+  </div>
+
+  <div class="trial-badge">✦ 7 Days Free · All Features ✦</div>
+
+  <!-- MAIN FORM -->
+  <div id="mainForm">
+    <!-- Step 1 -->
+    <div id="step1">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" id="username" type="text" placeholder="Your full name" autocomplete="name"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <div class="otp-row">
+          <input class="form-input" id="email" type="email" placeholder="your@email.com" autocomplete="email"/>
+          <button class="btn-otp" id="sendOtpBtn" onclick="sendOtp()">Send OTP</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mobile Number</label>
+        <input class="form-input" id="mobile" type="tel" placeholder="+91 98765 43210" autocomplete="tel"/>
+      </div>
+    </div>
+
+    <!-- Step 2 (hidden initially) -->
+    <div id="step2" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Enter OTP (sent to your email)</label>
+        <div class="otp-row">
+          <input class="form-input" id="otpInput" type="text" placeholder="6-digit OTP" maxlength="6" inputmode="numeric"/>
+          <button class="btn-otp" id="resendBtn" onclick="sendOtp(true)">Resend</button>
+        </div>
+        <div class="otp-ok" id="otpOk">✓ OTP Verified</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="password" type="password" placeholder="Min 6 characters" autocomplete="new-password"/>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="mainBtn" onclick="handleMain()">Continue →</button>
+    <div class="err" id="errMsg"></div>
+    <div class="ok"  id="okMsg"></div>
+    <div class="card-footer">Already have an account? <a href="/login">Sign in</a></div>
+    <a href="/" class="back-home">← Back to Home</a>
+  </div>
+
+  <!-- SUCCESS SCREEN (shown after register) -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-ico">🎉</div>
+    <div class="success-ttl">Account Created!</div>
+    <p class="success-sub">Welcome to iishevent's! Your 7-day free trial is active.</p>
+    <p class="success-email-note" id="emailSentNote">📧 Welcome email sent to your inbox!</p>
+    <p style="font-size:12px;color:var(--text-dim);margin-top:16px;">Redirecting to dashboard...</p>
+  </div>
+</div>
+
+<script>
+  let currentStep = 1;
+
+  function showErr(m){ const e=document.getElementById('errMsg'); e.textContent=m; e.style.display='block'; document.getElementById('okMsg').style.display='none'; }
+  function showOk(m) { const o=document.getElementById('okMsg');  o.textContent=m; o.style.display='block'; document.getElementById('errMsg').style.display='none'; }
+  function clearMsgs(){ document.getElementById('errMsg').style.display='none'; document.getElementById('okMsg').style.display='none'; }
+
+  function setStep(n){
+    currentStep=n;
+    [1,2,3].forEach(i=>{
+      const s=document.getElementById('s'+i);
+      if(!s) return;
+      if(i<n){s.className='step done';s.textContent='✓';}
+      else if(i===n){s.className='step active';s.textContent=i;}
+      else{s.className='step';s.textContent=i;}
+    });
+  }
+
+  async function sendOtp(resend=false){
+    const email = document.getElementById('email').value.trim();
+    const name  = document.getElementById('username').value.trim();
+    if(!email){ showErr('Enter your email first'); return; }
+    if(!resend && !name){ showErr('Enter your name first'); return; }
+    const btn = document.getElementById(resend?'resendBtn':'sendOtpBtn');
+    btn.disabled=true; btn.textContent='Sending...'; clearMsgs();
+    try{
+      const r = await fetch('/api/otp/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email, name, mobile: document.getElementById('mobile').value.trim()})});
+      const d = await r.json();
+      if(d.error){ showErr(d.error); btn.disabled=false; btn.textContent=resend?'Resend':'Send OTP'; return; }
+      showOk('OTP sent to ' + email + ' — check your inbox!');
+      document.getElementById('step1').style.display='none';
+      document.getElementById('step2').style.display='block';
+      document.getElementById('mainBtn').textContent='Verify & Create Account';
+      setStep(2);
+      btn.disabled=false; btn.textContent=resend?'Resend':'Send OTP';
+    }catch(e){ showErr('Network error'); btn.disabled=false; btn.textContent=resend?'Resend':'Send OTP'; }
+  }
+
+  async function handleMain(){
+    if(currentStep===1){ await sendOtp(); return; }
+    // Step 2: verify OTP then register
+    const otp      = document.getElementById('otpInput').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const username = document.getElementById('username').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const mobile   = document.getElementById('mobile').value.trim();
+    if(!otp||!password){ showErr('Enter OTP and password'); return; }
+    const btn = document.getElementById('mainBtn');
+    btn.disabled=true; btn.textContent='Creating account...'; clearMsgs();
+
+    // Verify OTP first
+    const r1 = await fetch('/api/otp/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,otp})});
+    const d1 = await r1.json();
+    if(d1.error){ showErr(d1.error); btn.disabled=false; btn.textContent='Verify & Create Account'; return; }
+    document.getElementById('otpOk').style.display='block';
+
+    // Register
+    const r2 = await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,email,password,mobile,otp})});
+    const d2 = await r2.json();
+    if(d2.error){ showErr(d2.error); btn.disabled=false; btn.textContent='Verify & Create Account'; return; }
+
+    // ✅ SUCCESS — show success screen, then redirect (no button needed)
+    setStep(3);
+    document.getElementById('mainForm').style.display='none';
+    document.getElementById('successScreen').style.display='block';
+    document.getElementById('emailSentNote').textContent = '📧 Welcome email + 💬 WhatsApp sent to ' + email;
+
+    // Redirect to dashboard after 2 seconds automatically
+    setTimeout(()=>{ window.location.href='/dashboard'; }, 2000);
+  }
+</script>
+</body>
+</html>

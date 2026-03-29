@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+database/iishevent.db
+database/users_data.txt
+static/uploads/*
+!static/uploads/.gitkeep
+cert.pem
+key.pem
+*.bat

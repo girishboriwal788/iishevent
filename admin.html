@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — iishevent's</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:monospace;background:#060606;color:#f0ece4;padding:20px}
+    h1{color:#c9a84c;margin-bottom:20px}h2{color:#c9a84c;margin:24px 0 12px}
+    table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px}
+    th{background:#1a1a1a;color:#c9a84c;padding:10px;text-align:left;border:1px solid #333}
+    td{padding:8px 10px;border:1px solid #222;word-break:break-word}
+    tr:nth-child(even){background:#111}
+    .badge{background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);color:#c9a84c;padding:3px 8px;border-radius:10px;font-size:11px}
+  </style>
+</head>
+<body>
+  <h1>iishevent's Admin</h1>
+  <h2>Users ({{users|length}})</h2>
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Plan</th><th>Trial Start</th><th>Created</th></tr>
+    {% for u in users %}<tr><td>{{u.id}}</td><td>{{u.username}}</td><td>{{u.email}}</td><td><span class="badge">{{u.plan}}</span></td><td>{{u.trial_start}}</td><td>{{u.created_at}}</td></tr>{% endfor %}
+  </table>
+  <h2>Events ({{events|length}})</h2>
+  <table>
+    <tr><th>ID</th><th>Title</th><th>Owner</th><th>Date</th><th>PIN</th><th>Token</th><th>Created</th></tr>
+    {% for e in events %}<tr><td>{{e.id}}</td><td>{{e.title}}</td><td>{{e.owner}}</td><td>{{e.date}}</td><td>{{'Yes' if e.pin else '—'}}</td><td>{{e.share_token}}</td><td>{{e.created_at}}</td></tr>{% endfor %}
+  </table>
+  <h2>Photos ({{photos|length}})</h2>
+  <table>
+    <tr><th>ID</th><th>Event ID</th><th>Owner</th><th>Filename</th><th>Uploaded</th></tr>
+    {% for p in photos %}<tr><td>{{p.id}}</td><td>{{p.event_id}}</td><td>{{p.owner or '—'}}</td><td>{{p.filename}}</td><td>{{p.uploaded_at}}</td></tr>{% endfor %}
+  </table>
+</body>
+</html>

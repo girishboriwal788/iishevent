@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+  <title>{{ event_title }} — iishevent's</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Tenor+Sans&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--gold:#c9a84c;--gdim:rgba(201,168,76,0.12);--bk:#060606;--d1:#101010;--d2:#181818;--d3:#1e1e1e;--tx:#f0ece4;--txd:rgba(240,236,228,0.52)}
+    body{font-family:'Tenor Sans',sans-serif;background:var(--bk);color:var(--tx);min-height:100vh}
+
+    .ev-hdr{background:rgba(6,6,6,.96);backdrop-filter:blur(14px);border-bottom:1px solid rgba(201,168,76,.1);padding:clamp(14px,3vw,24px) clamp(14px,4vw,36px);text-align:center}
+    .site-logo{font-family:'Cormorant Garamond',serif;font-size:clamp(12px,2.5vw,15px);color:var(--gold);opacity:.6;letter-spacing:.22em;text-transform:uppercase;margin-bottom:10px;display:block;text-decoration:none}
+    .ev-title{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,6vw,48px);font-weight:300;line-height:1.1;margin-bottom:6px}
+    .ev-title span{color:var(--gold);font-style:italic}
+    .ev-meta{font-size:clamp(10px,2vw,12px);color:var(--txd);letter-spacing:.1em}
+    .ev-meta span{color:var(--gold)}
+
+    /* TABS */
+    .tabs{display:flex;border-bottom:1px solid rgba(201,168,76,.1);background:rgba(8,8,8,.94);position:sticky;top:0;z-index:40;overflow-x:auto}
+    .tab{flex:1;min-width:fit-content;padding:12px 10px;background:none;border:none;border-bottom:2px solid transparent;color:var(--txd);font-family:inherit;font-size:clamp(9px,2vw,11px);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:color .2s,border-color .2s;white-space:nowrap}
+    .tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+    .tab:hover{color:var(--tx)}
+    .panel{display:none}.panel.on{display:block}
+
+    /* PIN */
+    .pin-wrap{max-width:340px;margin:52px auto;padding:0 16px;text-align:center}
+    .pin-box{background:var(--d2);border:1px solid rgba(201,168,76,.18);border-radius:16px;padding:clamp(24px,5vw,42px) clamp(18px,4vw,34px)}
+    .pin-ico{font-size:36px;margin-bottom:14px}
+    .pin-ttl{font-family:'Cormorant Garamond',serif;font-size:clamp(18px,5vw,26px);font-weight:300;color:var(--gold);margin-bottom:8px}
+    .pin-sub{font-size:12px;color:var(--txd);margin-bottom:20px;line-height:1.6}
+    .pin-inp{width:100%;background:var(--d3);border:1px solid rgba(201,168,76,.18);border-radius:10px;color:var(--tx);font-family:inherit;font-size:18px;text-align:center;letter-spacing:.3em;padding:12px;outline:none;margin-bottom:14px;transition:border-color .2s}
+    .pin-inp:focus{border-color:var(--gold)}
+    .pin-btn{width:100%;background:linear-gradient(135deg,var(--gold),#9a6e28);color:var(--bk);border:none;border-radius:50px;padding:13px;font-size:13px;font-family:inherit;font-weight:700;cursor:pointer;transition:opacity .2s}
+    .pin-btn:hover{opacity:.88}
+    .pin-err{margin-top:10px;color:#e05555;font-size:12px;display:none}
+
+    /* WRAP */
+    .g-wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,4vw,40px) clamp(12px,3vw,22px)}
+
+    /* UPLOAD ZONE */
+    .up-zone{background:var(--d2);border:2px dashed rgba(201,168,76,.2);border-radius:14px;padding:clamp(18px,4vw,32px);text-align:center;margin-bottom:24px;cursor:pointer;transition:border-color .3s,background .3s}
+    .up-zone:hover,.up-zone.drag{border-color:var(--gold);background:var(--gdim)}
+    .up-ico{font-size:clamp(28px,5vw,40px);margin-bottom:8px}
+    .up-lbl{font-size:clamp(13px,3vw,15px);color:var(--tx);margin-bottom:6px;font-weight:500}
+    .up-sub{font-size:11px;color:var(--txd);line-height:1.6}
+    .up-types{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+    .up-type{background:var(--d3);border:1px solid rgba(201,168,76,.15);color:var(--gold);font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:12px}
+    .up-prog{margin-top:12px;display:none;background:rgba(255,255,255,.06);border-radius:20px;overflow:hidden;height:3px}
+    .up-bar{height:100%;width:0%;background:var(--gold);border-radius:20px;transition:width .3s}
+    .up-info{margin-top:8px;font-size:11px;color:var(--txd);display:none}
+    #gfi{display:none}
+
+    /* FILTER BAR */
+    .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+    .filter-btn{background:var(--d3);border:1px solid rgba(201,168,76,.15);color:var(--txd);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:20px;cursor:pointer;font-family:inherit;transition:all .2s}
+    .filter-btn.on{background:var(--gdim);border-color:var(--gold);color:var(--gold)}
+    .g-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+    .g-ttl{font-family:'Cormorant Garamond',serif;font-size:clamp(18px,4vw,24px);font-weight:300}
+    .g-badge{background:var(--gdim);border:1px solid rgba(201,168,76,.18);color:var(--gold);font-size:10px;padding:3px 10px;border-radius:20px;letter-spacing:.1em}
+
+    /* FILES GRID */
+    .files-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(130px,20vw,180px),1fr));gap:clamp(8px,1.5vw,12px)}
+
+    /* PHOTO CARD */
+    .file-card{background:var(--d2);border:1px solid rgba(201,168,76,.08);border-radius:12px;overflow:hidden;transition:border-color .3s,transform .2s;cursor:pointer}
+    .file-card:hover{border-color:rgba(201,168,76,.3);transform:translateY(-3px)}
+    .fc-thumb{aspect-ratio:1;overflow:hidden;position:relative;background:var(--d3)}
+    .fc-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+    .file-card:hover .fc-thumb img{transform:scale(1.06)}
+    .fc-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+
+    /* NON-IMAGE CARD THUMB */
+    .fc-icon-thumb{width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--d2),var(--d3))}
+    .fc-icon-thumb .ficon{font-size:clamp(28px,5vw,40px)}
+    .fc-icon-thumb .fext{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);background:var(--gdim);border:1px solid rgba(201,168,76,.2);padding:2px 8px;border-radius:10px}
+
+    .fc-info{padding:10px 12px}
+    .fc-name{font-size:11px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+    .fc-meta{display:flex;align-items:center;justify-content:space-between;gap:4px}
+    .fc-size{font-size:10px;color:var(--txd)}
+    .fc-dl{background:none;border:1px solid rgba(201,168,76,.22);color:var(--gold);padding:3px 10px;border-radius:10px;font-size:10px;cursor:pointer;font-family:inherit;transition:background .2s}
+    .fc-dl:hover{background:var(--gdim)}
+
+    /* VIDEO PREVIEW in card */
+    .video-badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);color:#fff;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:8px}
+    .play-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);font-size:28px;opacity:0;transition:opacity .2s}
+    .file-card:hover .play-icon{opacity:1}
+
+    /* EMPTY */
+    .empty{text-align:center;padding:clamp(36px,7vw,70px) 20px;border:1px dashed rgba(201,168,76,.1);border-radius:14px}
+    .e-ico{font-size:44px;margin-bottom:12px;opacity:.35}
+    .e-ttl{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,4vw,22px);font-weight:300;color:var(--txd);margin-bottom:6px}
+    .e-sub{font-size:12px;color:var(--txd)}
+
+    /* FACE SCAN */
+    .fs-wrap{max-width:520px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(12px,3vw,22px)}
+    .fs-head{text-align:center;margin-bottom:22px}
+    .fs-head h2{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,5vw,28px);font-weight:300;color:var(--gold);margin-bottom:8px}
+    .fs-head p{font-size:12px;color:var(--txd);line-height:1.65}
+    .ml{text-align:center;padding:22px 14px;background:var(--d2);border:1px solid rgba(201,168,76,.1);border-radius:12px;margin-bottom:16px}
+    .ml .sp{width:24px;height:24px;border:2px solid rgba(201,168,76,.2);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 10px}
+    @keyframes sp{to{transform:rotate(360deg)}}
+    .ml p{font-size:11px;color:var(--txd)}
+    .vbox{position:relative;background:var(--d2);border:1px solid rgba(201,168,76,.14);border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+    #fv{width:100%;height:100%;object-fit:cover;display:block}
+    #fc{position:absolute;inset:0;width:100%;height:100%}
+    .corner{position:absolute;width:24px;height:24px;border-color:var(--gold);border-style:solid;pointer-events:none}
+    .corner.tl{top:8px;left:8px;border-width:2px 0 0 2px}
+    .corner.tr{top:8px;right:8px;border-width:2px 2px 0 0}
+    .corner.bl{bottom:8px;left:8px;border-width:0 0 2px 2px}
+    .corner.br{bottom:8px;right:8px;border-width:0 2px 2px 0}
+    .sline{position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent);top:20%;pointer-events:none;opacity:0}
+    .sline.on{opacity:1;animation:sm 2s ease-in-out infinite}
+    @keyframes sm{0%{top:15%}100%{top:85%}}
+    .fs-stat{margin-top:10px;text-align:center;font-size:11px;color:var(--txd);letter-spacing:.08em;min-height:18px}
+    .fs-stat.go{color:var(--gold)}.fs-stat.ok{color:#7ddc9a}.fs-stat.err{color:#e05555}
+    .fs-btn{width:100%;background:linear-gradient(135deg,var(--gold),#9a6e28);color:var(--bk);border:none;border-radius:50px;padding:12px;font-size:12px;font-family:inherit;font-weight:700;cursor:pointer;letter-spacing:.1em;margin-top:12px;transition:opacity .2s}
+    .fs-btn:hover{opacity:.88}
+    .fs-btn.stop{background:linear-gradient(135deg,#e05555,#a02020)}
+    .matched{margin-top:22px;display:none}
+    .m-hdr{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+    .m-ttl{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,4vw,20px);font-weight:300}
+    .m-badge{background:rgba(125,220,154,.12);border:1px solid rgba(125,220,154,.3);color:#7ddc9a;font-size:10px;padding:3px 10px;border-radius:20px;letter-spacing:.1em}
+    .m-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(85px,20vw,130px),1fr));gap:8px}
+    .m-item{aspect-ratio:1;border-radius:9px;overflow:hidden;position:relative;border:2px solid rgba(125,220,154,.35)}
+    .m-item img{width:100%;height:100%;object-fit:cover;display:block}
+    .m-item .dl{position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,.75);color:var(--gold);border:none;border-radius:6px;padding:3px 7px;font-size:10px;cursor:pointer}
+    .nomatch{text-align:center;padding:22px;color:var(--txd);font-size:12px;background:var(--d2);border-radius:10px;margin-top:16px;display:none}
+
+    /* LIGHTBOX */
+    .lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:300;align-items:center;justify-content:center;padding:14px}
+    .lb.on{display:flex;flex-direction:column}
+    .lb-iw{flex:1;display:flex;align-items:center;justify-content:center;width:100%;overflow:hidden}
+    .lb-iw img{max-width:100%;max-height:calc(100svh - 100px);object-fit:contain;border-radius:8px}
+    .lb-iw video{max-width:100%;max-height:calc(100svh - 100px);border-radius:8px}
+    .lb-ctrl{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 0 0;flex-wrap:wrap}
+    .lb-b{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:var(--tx);padding:8px 14px;border-radius:50px;font-size:11px;font-family:inherit;cursor:pointer;transition:background .2s;white-space:nowrap}
+    .lb-b:hover{background:rgba(255,255,255,.15)}
+    .lb-x{position:absolute;top:12px;right:14px;background:none;border:none;color:var(--tx);font-size:24px;cursor:pointer;z-index:10}
+    .lb-cnt{font-size:11px;color:var(--txd);letter-spacing:.1em}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--d2);border:1px solid rgba(201,168,76,.26);color:var(--tx);padding:10px 18px;border-radius:50px;font-size:12px;z-index:999;transition:transform .35s;white-space:nowrap;max-width:90vw}
+    .toast.on{transform:translateX(-50%) translateY(0)}
+    .toast.ok{border-color:rgba(80,200,120,.4);color:#7ddc9a}
+    .toast.er{border-color:rgba(224,85,85,.4);color:#e05555}
+    .loading{text-align:center;padding:44px 20px;color:var(--txd);font-size:12px}
+    .sp2{width:28px;height:28px;border:2px solid rgba(201,168,76,.2);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 12px}
+    .ev-foot{text-align:center;padding:24px 20px;border-top:1px solid rgba(201,168,76,.07);margin-top:16px}
+    .ev-foot a{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--gold);opacity:.5;text-decoration:none;letter-spacing:.15em}
+  </style>
+</head>
+<body>
+  <header class="ev-hdr">
+    <a href="/" class="site-logo">✦ iishevent's ✦</a>
+    <h1 class="ev-title"><span>{{ event_title }}</span></h1>
+    <p class="ev-meta">📅 <span>{{ event_date }}</span>{% if event_description %} &nbsp;·&nbsp; {{ event_description }}{% endif %}</p>
+  </header>
+
+  <!-- PIN -->
+  <div id="pinSec" class="pin-wrap" style="display:none">
+    <div class="pin-box">
+      <div class="pin-ico">🔐</div>
+      <div class="pin-ttl">PIN Protected</div>
+      <p class="pin-sub">Enter the PIN from your host to access this event.</p>
+      <input class="pin-inp" id="pinInp" type="text" placeholder="• • • • •" maxlength="10" inputmode="numeric"/>
+      <button class="pin-btn" id="pinBtn">Unlock Event</button>
+      <div class="pin-err" id="pinErr">Incorrect PIN — try again.</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main" style="display:none">
+    <div class="tabs">
+      <button class="tab on"  onclick="sw('all',this)">📁 All Files</button>
+      <button class="tab"     onclick="sw('photos',this)">📸 Photos</button>
+      <button class="tab"     onclick="sw('videos',this)">🎬 Videos</button>
+      <button class="tab"     onclick="sw('docs',this)">📄 Documents</button>
+      <button class="tab"     onclick="sw('scan',this)">🤖 Find Me</button>
+    </div>
+
+    <!-- ALL / PHOTOS / VIDEOS / DOCS tabs share same container, filtered by JS -->
+    <div id="p-all"    class="panel on"><div class="g-wrap" id="wrap-all"></div></div>
+    <div id="p-photos" class="panel"><div class="g-wrap" id="wrap-photos"></div></div>
+    <div id="p-videos" class="panel"><div class="g-wrap" id="wrap-videos"></div></div>
+    <div id="p-docs"   class="panel"><div class="g-wrap" id="wrap-docs"></div></div>
+
+    <!-- FACE SCAN -->
+    <div id="p-scan" class="panel">
+      <div class="fs-wrap">
+        <div class="fs-head">
+          <h2>Find My Photos</h2>
+          <p>Allow camera access. AI will scan your face and find all photos of you from this event gallery.</p>
+        </div>
+        <div class="ml" id="mlDiv"><div class="sp"></div><p id="mlTxt">Loading AI models... (first load ~30 sec)</p></div>
+        <div id="fsUI" style="display:none">
+          <div class="vbox">
+            <video id="fv" autoplay muted playsinline></video>
+            <canvas id="fc"></canvas>
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            <div class="sline" id="sl"></div>
+          </div>
+          <p class="fs-stat" id="fsStat">Click below to start camera</p>
+          <button class="fs-btn" id="fsBtn" onclick="toggleScan()">📷 Start Face Scan</button>
+        </div>
+        <div class="matched" id="matchSec">
+          <div class="m-hdr"><div class="m-ttl">Your Photos</div><div class="m-badge" id="mBadge">0 matched</div></div>
+          <div class="m-grid" id="mGrid"></div>
+        </div>
+        <div class="nomatch" id="noMatch">😔 No matching photos found. Try again in better lighting.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lb" id="lb">
+    <button class="lb-x" id="lbX">✕</button>
+    <div class="lb-iw" id="lbIW"></div>
+    <div class="lb-ctrl">
+      <button class="lb-b" id="lbPrev">← Prev</button>
+      <span class="lb-cnt" id="lbCnt">1 / 1</span>
+      <button class="lb-b" id="lbNext">Next →</button>
+      <button class="lb-b" id="lbDl">⬇ Download</button>
+    </div>
+  </div>
+
+  <footer class="ev-foot"><a href="/">Powered by iishevent's</a></footer>
+  <div class="toast" id="toast"></div>
+
+<script>
+  const TOK   = "{{ event_token }}";
+  const HPIN  = {{ 'true' if has_pin else 'false' }};
+
+  // FILE TYPE HELPERS
+  const PHOTO_EXT = new Set(['jpg','jpeg','png','gif','webp','heic','heif','bmp','tiff','tif','avif']);
+  const VIDEO_EXT = new Set(['mp4','mov','avi','mkv','wmv','flv','webm','m4v','3gp','mts','ts']);
+  const DOC_EXT   = new Set(['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','rtf','odt','ods','odp','csv','zip','rar','7z','tar','gz','mp3','aac','wav']);
+
+  const FILE_ICONS = {
+    pdf:'📕', doc:'📝', docx:'📝', xls:'📊', xlsx:'📊',
+    ppt:'📽️', pptx:'📽️', txt:'📄', csv:'📊', zip:'🗜️',
+    rar:'🗜️', '7z':'🗜️', tar:'🗜️', gz:'🗜️',
+    mp3:'🎵', aac:'🎵', wav:'🎵', mov:'🎬', avi:'🎬',
+    mkv:'🎬', wmv:'🎬', mp4:'🎬', default:'📁'
+  };
+
+  function getExt(fn){ return (fn.split('.').pop()||'').toLowerCase(); }
+  function isPhoto(fn){ return PHOTO_EXT.has(getExt(fn)); }
+  function isVideo(fn){ return VIDEO_EXT.has(getExt(fn)); }
+  function getIcon(fn){ return FILE_ICONS[getExt(fn)] || FILE_ICONS.default; }
+  function fmtSize(b){ if(!b) return ''; if(b<1024) return b+'B'; if(b<1048576) return (b/1024).toFixed(1)+'KB'; return (b/1048576).toFixed(1)+'MB'; }
+
+  function toast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast on '+type;setTimeout(()=>t.className='toast',3200)}
+  function sw(name,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));document.getElementById('p-'+name).classList.add('on');btn.classList.add('on')}
+
+  // PIN
+  if(HPIN) document.getElementById('pinSec').style.display='block';
+  else boot();
+  document.getElementById('pinBtn').addEventListener('click',tryPin);
+  document.getElementById('pinInp').addEventListener('keydown',e=>{if(e.key==='Enter')tryPin()});
+  async function tryPin(){
+    const pin=document.getElementById('pinInp').value.trim();if(!pin)return;
+    const btn=document.getElementById('pinBtn');btn.disabled=true;btn.textContent='Checking...';
+    try{
+      const r=await fetch(`/api/public/event/${TOK}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})});
+      if(r.ok){document.getElementById('pinSec').style.display='none';boot();}
+      else{document.getElementById('pinErr').style.display='block';btn.disabled=false;btn.textContent='Unlock Event';}
+    }catch{toast('Network error','er');btn.disabled=false;btn.textContent='Unlock Event';}
+  }
+
+  // BOOT
+  let allFiles=[],lbFiles=[],lbIdx=0;
+  function boot(){document.getElementById('main').style.display='block';loadFiles();loadModels();}
+
+  async function loadFiles(){
+    // Show loading in all panels
+    ['all','photos','videos','docs'].forEach(t=>document.getElementById('wrap-'+t).innerHTML='<div class="loading"><div class="sp2"></div>Loading...</div>');
+    try{
+      const r=await fetch(`/api/public/photos/${TOK}`);
+      const d=await r.json();
+      allFiles=d.photos||[];
+      renderAll();
+    }catch{
+      ['all','photos','videos','docs'].forEach(t=>document.getElementById('wrap-'+t).innerHTML='<div class="loading">Failed to load. Refresh.</div>');
+    }
+  }
+
+  function renderAll(){
+    const photos = allFiles.filter(f=>isPhoto(f.filename));
+    const videos = allFiles.filter(f=>isVideo(f.filename));
+    const docs   = allFiles.filter(f=>!isPhoto(f.filename)&&!isVideo(f.filename));
+
+    renderPanel('all',    allFiles,  allFiles);
+    renderPanel('photos', photos,    photos);
+    renderPanel('videos', videos,    videos);
+    renderPanel('docs',   docs,      docs);
+  }
+
+  function renderPanel(id, files, lbSet){
+    const wrap = document.getElementById('wrap-'+id);
+    if(!files.length){
+      wrap.innerHTML=`<div class="empty"><div class="e-ico">${id==='photos'?'📸':id==='videos'?'🎬':id==='docs'?'📄':'📁'}</div><div class="e-ttl">No ${id==='all'?'files':id} yet</div><p class="e-sub">Upload ${id==='all'?'any files':id} above.</p></div>`;
+      return;
+    }
+
+    // Build upload zone only for 'all' panel
+    const upHtml = id==='all' ? buildUploadZone() : '';
+
+    const cards = files.map((f,i)=>buildCard(f, i, lbSet)).join('');
+    wrap.innerHTML = `
+      ${upHtml}
+      <div class="g-hdr">
+        <div class="g-ttl">${id==='all'?'All Files':id==='photos'?'Photos':id==='videos'?'Videos':'Documents & More'}</div>
+        <div class="g-badge">${files.length} file${files.length!==1?'s':''}</div>
+      </div>
+      <div class="files-grid">${cards}</div>`;
+
+    if(id==='all') attachUploadEvents();
+  }
+
+  function buildUploadZone(){
+    return `
+      <div class="up-zone" id="upZone">
+        <div class="up-ico">📤</div>
+        <div class="up-lbl">Upload Files — Any Type</div>
+        <div class="up-sub">Photos · Videos · PDFs · Documents · Albums · ZIP · Any Extension</div>
+        <div class="up-types">
+          <span class="up-type">📸 Photos</span>
+          <span class="up-type">🎬 Videos</span>
+          <span class="up-type">📄 PDF/Docs</span>
+          <span class="up-type">🗜️ Archives</span>
+          <span class="up-type">🎵 Audio</span>
+        </div>
+        <div class="up-prog" id="upProg"><div class="up-bar" id="upBar"></div></div>
+        <div class="up-info" id="upInfo"></div>
+      </div>
+      <input type="file" id="gfi" multiple accept="*/*"/>`;
+  }
+
+  function buildCard(f, i, lbSet){
+    const fn  = f.filename;
+    const ext = getExt(fn);
+    // Get original filename (after uuid_ prefix)
+    const displayName = fn.includes('_') ? fn.substring(fn.indexOf('_')+1) : fn;
+
+    let thumbHtml = '';
+    if(isPhoto(fn)){
+      thumbHtml=`<div class="fc-thumb"><img src="/uploads/${fn}" loading="lazy" alt=""/></div>`;
+    } else if(isVideo(fn)){
+      thumbHtml=`<div class="fc-thumb"><video src="/uploads/${fn}" preload="none" muted></video><div class="video-badge">VIDEO</div><div class="play-icon">▶</div></div>`;
+    } else {
+      thumbHtml=`<div class="fc-icon-thumb"><div class="ficon">${getIcon(fn)}</div><div class="fext">${ext}</div></div>`;
+    }
+
+    const lbIdx_val = lbSet.indexOf(f);
+
+    return `
+      <div class="file-card" onclick="openLb(${lbIdx_val},${JSON.stringify(lbSet).replace(/"/g,'&quot;')})">
+        ${thumbHtml}
+        <div class="fc-info">
+          <div class="fc-name" title="${displayName}">${displayName}</div>
+          <div class="fc-meta">
+            <span class="fc-size">${ext.toUpperCase()}</span>
+            <button class="fc-dl" onclick="event.stopPropagation();dlFile('/uploads/${fn}','${displayName}')">⬇</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function attachUploadEvents(){
+    const zone=document.getElementById('upZone');
+    const inp=document.getElementById('gfi');
+    if(!zone||!inp)return;
+    zone.addEventListener('click',()=>inp.click());
+    zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag')});
+    zone.addEventListener('dragleave',()=>zone.classList.remove('drag'));
+    zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag');doUp(e.dataTransfer.files)});
+    inp.addEventListener('change',()=>doUp(inp.files));
+  }
+
+  async function doUp(files){
+    if(!files.length)return;
+    const prog=document.getElementById('upProg'),bar=document.getElementById('upBar'),info=document.getElementById('upInfo');
+    if(prog){prog.style.display='block';bar.style.width='10%';}
+    if(info){info.style.display='block';info.textContent=`Uploading ${files.length} file(s)...`;}
+    const fd=new FormData();
+    let totalSize=0;
+    Array.from(files).forEach(f=>{fd.append('photos',f);totalSize+=f.size;});
+    try{
+      if(bar)bar.style.width='40%';
+      const r=await fetch(`/api/events/${TOK}/upload`,{method:'POST',body:fd});
+      if(bar)bar.style.width='90%';
+      const d=await r.json();
+      if(r.ok){
+        if(bar)bar.style.width='100%';
+        setTimeout(()=>{if(prog)prog.style.display='none';if(info)info.style.display='none';if(bar)bar.style.width='0%'},700);
+        toast(`✓ ${d.uploaded} file(s) uploaded!`,'ok');
+        document.getElementById('gfi').value='';
+        loadFiles();
+      }else{
+        toast(d.error||'Upload failed','er');
+        if(prog)prog.style.display='none';if(info)info.style.display='none';
+      }
+    }catch{toast('Upload failed — check connection','er');if(prog)prog.style.display='none';}
+  }
+
+  // LIGHTBOX
+  function openLb(idx, lbArr){
+    if(!lbArr||!lbArr.length)return;
+    lbFiles=lbArr; lbIdx=idx;
+    updLb();
+    document.getElementById('lb').classList.add('on');
+    document.body.style.overflow='hidden';
+  }
+  function closeLb(){document.getElementById('lb').classList.remove('on');document.body.style.overflow='';document.getElementById('lbIW').innerHTML='';}
+  function updLb(){
+    const f=lbFiles[lbIdx];
+    const fn=f.filename;
+    const iw=document.getElementById('lbIW');
+    document.getElementById('lbCnt').textContent=`${lbIdx+1} / ${lbFiles.length}`;
+    if(isPhoto(fn)){
+      iw.innerHTML=`<img src="/uploads/${fn}" alt=""/>`;
+    } else if(isVideo(fn)){
+      iw.innerHTML=`<video src="/uploads/${fn}" controls autoplay style="max-width:100%;max-height:calc(100svh - 100px);border-radius:8px"></video>`;
+    } else {
+      const dn=fn.includes('_')?fn.substring(fn.indexOf('_')+1):fn;
+      iw.innerHTML=`<div style="text-align:center;padding:40px 20px"><div style="font-size:72px;margin-bottom:16px">${getIcon(fn)}</div><div style="font-size:14px;color:var(--tx);margin-bottom:8px">${dn}</div><div style="font-size:11px;color:var(--txd);margin-bottom:20px">${getExt(fn).toUpperCase()} file</div><button onclick="dlFile('/uploads/${fn}','${dn}')" style="background:var(--gold);color:var(--bk);border:none;border-radius:50px;padding:10px 24px;font-size:12px;cursor:pointer;font-weight:700">⬇ Download File</button></div>`;
+    }
+  }
+  document.getElementById('lbX').addEventListener('click',closeLb);
+  document.getElementById('lbPrev').addEventListener('click',()=>{lbIdx=(lbIdx-1+lbFiles.length)%lbFiles.length;updLb()});
+  document.getElementById('lbNext').addEventListener('click',()=>{lbIdx=(lbIdx+1)%lbFiles.length;updLb()});
+  document.getElementById('lbDl').addEventListener('click',()=>{const f=lbFiles[lbIdx];const dn=f.filename.includes('_')?f.filename.substring(f.filename.indexOf('_')+1):f.filename;dlFile('/uploads/'+f.filename,dn)});
+  document.addEventListener('keydown',e=>{if(!document.getElementById('lb').classList.contains('on'))return;if(e.key==='ArrowRight')document.getElementById('lbNext').click();if(e.key==='ArrowLeft')document.getElementById('lbPrev').click();if(e.key==='Escape')closeLb()});
+  let tx=0;
+  document.getElementById('lb').addEventListener('touchstart',e=>tx=e.changedTouches[0].screenX);
+  document.getElementById('lb').addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-tx;if(Math.abs(dx)>50){dx<0?document.getElementById('lbNext').click():document.getElementById('lbPrev').click()}});
+
+  function dlFile(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click();}
+
+  // ═══════════ FACE-API.JS ═══════════
+  let modelsOK=false,fStream=null,fActive=false,scanTick=null,myDesc=null;
+  async function loadModels(){
+    const div=document.getElementById('mlDiv'),txt=document.getElementById('mlTxt'),ui=document.getElementById('fsUI');
+
+    // Try local models first (after running DOWNLOAD_MODELS.bat), then CDN fallback
+    // Multiple CDN sources — tries each until one works
+    const SOURCES = [
+      'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model',
+      'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights',
+      'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights',
+      '/static/models'
+    ];
+
+    async function tryLoad(url, label){
+      txt.textContent = '⏳ ' + label;
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(url),
+        faceapi.nets.faceLandmark68TinyNet.loadFromUri(url),
+        faceapi.nets.faceRecognitionNet.loadFromUri(url)
+      ]);
+    }
+
+    let loaded = false;
+    for(let i = 0; i < SOURCES.length; i++){
+      try{
+        txt.textContent = `Loading AI models... (${i+1}/${SOURCES.length})`;
+        await tryLoad(SOURCES[i], 'Loading AI models from source ' + (i+1) + '...');
+        loaded = true;
+        modelsOK = true;
+        div.style.display = 'none';
+        ui.style.display = 'block';
+        break;
+      }catch(e){
+        console.warn('Source ' + i + ' failed:', e.message);
+      }
+    }
+
+    if(!loaded){
+      div.innerHTML=`
+        <div style="text-align:center;padding:16px">
+          <div style="font-size:32px;margin-bottom:12px">⚠️</div>
+          <p style="color:#e05555;font-size:13px;font-weight:600;margin-bottom:10px">AI models failed to load</p>
+          <p style="color:var(--txd);font-size:12px;line-height:1.7;margin-bottom:14px">
+            Internet connection slow ya off hai.<br>
+            Internet ON karo aur page <b style="color:var(--gold)">refresh</b> karo.
+          </p>
+          <button onclick="location.reload()" style="background:linear-gradient(135deg,#c9a84c,#9a6e28);color:#000;border:none;border-radius:50px;padding:10px 28px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">🔄 Retry</button>
+        </div>`;
+    }
+  }
+
+  // CAMERA — handle HTTP (non-HTTPS) gracefully
+  async function getCameraStream(){
+    // Try normal camera first
+    try{
+      return await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});
+    }catch(e){
+      if(e.name==='NotAllowedError'){
+        throw new Error('DENIED');
+      }
+      // On HTTP (non-localhost), camera may be blocked
+      if(location.protocol==='http:' && location.hostname!=='localhost' && location.hostname!=='127.0.0.1'){
+        throw new Error('HTTP_BLOCK');
+      }
+      throw e;
+    }
+  }
+
+  async function toggleScan(){
+    if(!modelsOK){toast('Models still loading...','er');return;}
+    const btn=document.getElementById('fsBtn'),stat=document.getElementById('fsStat'),sl=document.getElementById('sl'),vid=document.getElementById('fv');
+    if(!fActive){
+      try{
+        fStream=await getCameraStream();
+        vid.srcObject=fStream;await vid.play();
+        fActive=true;myDesc=null;
+        btn.textContent='⏹ Stop & Find Photos';btn.classList.add('stop');
+        sl.classList.add('on');stat.textContent='Camera on — detecting face...';stat.className='fs-stat go';
+        document.getElementById('matchSec').style.display='none';document.getElementById('noMatch').style.display='none';
+        scanTick=setInterval(async()=>{
+          if(!fActive)return;
+          try{
+            const det=await faceapi.detectSingleFace(vid,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true).withFaceDescriptor();
+            const cv=document.getElementById('fc'),ctx=cv.getContext('2d');
+            cv.width=vid.videoWidth;cv.height=vid.videoHeight;
+            if(det){myDesc=det.descriptor;stat.textContent='✓ Face detected! Stop to find your photos.';stat.className='fs-stat ok';const dims=faceapi.matchDimensions(cv,vid,true);faceapi.draw.drawDetections(cv,faceapi.resizeResults(det,dims));}
+            else{ctx.clearRect(0,0,cv.width,cv.height);stat.textContent='No face — move closer.';stat.className='fs-stat go';}
+          }catch(e){}
+        },800);
+      }catch(e){
+        if(e.message==='HTTP_BLOCK'){
+          stat.innerHTML=`Camera blocked on HTTP. Fix: Open Chrome → <b style="color:var(--gold)">chrome://flags/#unsafely-treat-insecure-origin-as-secure</b> → Add <b style="color:var(--gold)">http://${location.host}</b> → Enable → Relaunch`;
+          stat.className='fs-stat err';
+        } else if(e.message==='DENIED'){
+          stat.textContent='Camera permission denied. Click the 🔒 icon in browser address bar and allow camera.';
+          stat.className='fs-stat err';
+        } else {
+          stat.textContent='Camera not available. Check browser permissions.';
+          stat.className='fs-stat err';
+        }
+        btn.textContent='📷 Start Face Scan';btn.classList.remove('stop');
+      }
+    }else{
+      clearInterval(scanTick);
+      if(fStream)fStream.getTracks().forEach(t=>t.stop());
+      vid.srcObject=null;fActive=false;
+      btn.textContent='📷 Scan Again';btn.classList.remove('stop');sl.classList.remove('on');
+      document.getElementById('fc').getContext('2d').clearRect(0,0,1,1);
+      if(!myDesc){stat.textContent='No face captured. Try again.';stat.className='fs-stat err';return;}
+      stat.textContent='Matching against event photos...';stat.className='fs-stat go';
+      // Only match against photos (not videos/docs)
+      const photoFiles=allFiles.filter(f=>isPhoto(f.filename));
+      await matchFace(myDesc,stat,photoFiles);
+    }
+  }
+
+  async function matchFace(desc,stat,photos){
+    if(!photos.length){stat.textContent='No photos in event.';stat.className='fs-stat err';return;}
+    const THRESH=0.52,matched=[];
+    for(let i=0;i<photos.length;i++){
+      stat.textContent=`Checking photo ${i+1} of ${photos.length}...`;
+      try{
+        const img=await loadImg('/uploads/'+photos[i].filename);
+        const det=await faceapi.detectSingleFace(img,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true).withFaceDescriptor();
+        if(det){const dist=faceapi.euclideanDistance(desc,det.descriptor);if(dist<THRESH)matched.push({p:photos[i],d:dist});}
+      }catch(e){}
+    }
+    matched.sort((a,b)=>a.d-b.d);
+    if(matched.length){
+      stat.textContent=`✓ Found ${matched.length} photo(s) with you!`;stat.className='fs-stat ok';
+      const sec=document.getElementById('matchSec'),grid=document.getElementById('mGrid'),badge=document.getElementById('mBadge');
+      badge.textContent=`${matched.length} matched`;
+      grid.innerHTML=matched.map(m=>{const dn=m.p.filename.includes('_')?m.p.filename.substring(m.p.filename.indexOf('_')+1):m.p.filename;return`<div class="m-item"><img src="/uploads/${m.p.filename}" loading="lazy"/><button class="dl" onclick="dlFile('/uploads/${m.p.filename}','${dn}')">⬇</button></div>`}).join('');
+      sec.style.display='block';document.getElementById('noMatch').style.display='none';
+    }else{
+      stat.textContent='No matches found.';stat.className='fs-stat err';
+      document.getElementById('matchSec').style.display='none';document.getElementById('noMatch').style.display='block';
+    }
+  }
+
+  function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej();i.src=src;})}
+</script>
+</body>
+</html>
